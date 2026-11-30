@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {latinSquareAnova,threeFactorAnova,stripPlotAnova,splitSplitPlotAnova} from '../src/advanced-design-engine.js';
+import {latinSquareAnova,threeFactorAnova,stripPlotAnova,splitSplitPlotAnova,advancedDesignPosthoc} from '../src/advanced-design-engine.js';
 
 const reference=JSON.parse(fs.readFileSync(new URL('./advanced-design-reference.json',import.meta.url),'utf8'));
 const near=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),`${a} != ${b}`);
@@ -80,5 +80,38 @@ for(const [key,blocked] of [['three_crd',false],['three_rcbd',true]]){
   assert.throws(()=>stripPlotAnova(nan),/numerik/i);
   const duplicate=reference.strip.rows.map(r=>[...r]);duplicate[1]=[...duplicate[0]];
   assert.throws(()=>stripPlotAnova(duplicate),/lebih dari satu|tidak lengkap/i);
+}
+// Post-hoc: error stratum selection, significance gating, and error handling
+{
+  const result=stripPlotAnova(reference.strip.rows),post=advancedDesignPosthoc(result,'bnt',.05);
+  assert.equal(post.comparisons.length,3);
+  for(const comparison of post.comparisons){
+    const term=byLabel(result,comparison.effect),stratum=result.terms.find(t=>t.label===term.error);
+    assert.equal(comparison.error,term.error);near(comparison.mse,stratum.ms);assert.equal(comparison.df,stratum.df);
+    assert.equal(comparison.significant,term.p<.05);
+    assert.equal(comparison.method,comparison.significant?'bnt':'none');
+    assert.equal(comparison.items.every(item=>Array.isArray(item.letters)),true);
+    if(comparison.significant)assert.ok(comparison.items.every(item=>item.letters.length>0));
+  }
+  const none=advancedDesignPosthoc(result,'none',.05);
+  assert.ok(none.comparisons.every(c=>c.method==='none'&&c.items.every(item=>item.letters.length===0)));
+  const split=splitSplitPlotAnova(reference.split_split.rows);
+  const tukey=advancedDesignPosthoc(split,'bnj',.05);
+  assert.equal(tukey.comparisons.length,7);
+  assert.ok(tukey.comparisons.every(c=>c.note===undefined||/db|galat|Galat/i.test(c.note)));
+  assert.throws(()=>advancedDesignPosthoc(result,'invalid',.05),/tidak valid/i);
+  assert.throws(()=>advancedDesignPosthoc(result,'bnt',.1),/tidak valid/i);
+  // unequal dispersion check: LSD critical value for the first significant effect
+  const first=post.comparisons.find(c=>c.significant);
+  if(first){const n=first.items[0].n,t=first.critical[0].value,lsd=t*Math.sqrt(first.mse*2/n);
+    for(const pair of first.pairs)near(pair.threshold,lsd,1e-9);}
+}
+// UI contract: workflow markers and menu registration
+{
+  const workflow=fs.readFileSync(new URL('../src/advanced-design-workflow.js',import.meta.url),'utf8');
+  const flow=fs.readFileSync(new URL('../src/analysis-flow.js',import.meta.url),'utf8');
+  for(const marker of ["'parallel-analysis'",'parameterField(data,P)','data-${prefix}-param','resultActions','advancedDesignPosthoc','data-export-scope','Semua kolom numerik dicentang otomatis'])assert.ok(workflow.includes(marker),`workflow missing ${marker}`);
+  for(const key of ['strip','splitsplit','three','latin'])assert.ok(flow.includes(`['advancedDesign','${key}'`),`menu missing ${key}`);
+  assert.ok(flow.includes("type==='advancedDesign'")&&flow.includes('openAdvancedDesign'),'analysis-flow dispatcher missing advancedDesign');
 }
 console.log('advanced design checks passed');

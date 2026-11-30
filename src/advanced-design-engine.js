@@ -1,5 +1,5 @@
 import jStat from 'jstat';
-import {fTail} from './statistics-engine.js';
+import {fTail,compareMeans} from './statistics-engine.js';
 
 const sum=x=>x.reduce((a,b)=>a+b,0),mean=x=>sum(x)/x.length;
 const label=v=>String(v??'').trim();
@@ -143,4 +143,21 @@ export function splitSplitPlotAnova(rows){
   ];
   const means={'A (petak utama)':marginMeans(rows,[1],4,kit.n,ea),'B (anak petak)':marginMeans(rows,[2],4,kit.n,eb),'A × B':marginMeans(rows,[1,2],4,kit.n,eb),'C (anak-anak petak)':marginMeans(rows,[3],4,kit.n,ec),'A × C':marginMeans(rows,[1,3],4,kit.n,ec),'B × C':marginMeans(rows,[2,3],4,kit.n,ec),'A × B × C':marginMeans(rows,[1,2,3],4,kit.n,ec)};
   return {design:'split-split-plot',n:rows.length,levels:{blocks:Rk,A,B,C},grand:kit.grand,cvA:cv(ea.ms,kit.grand),cvB:cv(eb.ms,kit.grand),cvC:cv(ec.ms,kit.grand),terms,means,errors:{a:ea,b:eb,c:ec},lowErrorDf:[ea,eb,ec].filter(e=>e.df<6).map(e=>e.label)};
+}
+
+// Post-hoc comparisons for every effect that has means. Each comparison uses the error stratum that is the
+// denominator of that effect's F test, and runs only when that F test is significant at alpha.
+export function advancedDesignPosthoc(result,method='none',alpha=.05){
+  if(!result?.terms||!result?.means||!['none','bnt','bnj','dmrt'].includes(method)||![.05,.01].includes(alpha))throw Error('Pengaturan uji lanjut tidak valid.');
+  const comparisons=[];
+  for(const [effect,info] of Object.entries(result.means)){
+    const term=result.terms.find(t=>t.label===effect),error=info.error;
+    const items=info.items.map(item=>({label:item.label,mean:item.mean,n:item.n}));
+    const significant=Boolean(term)&&Number.isFinite(term.p)&&term.p<alpha;
+    const base={effect,error:error?.label||null,mse:error?.ms??null,df:error?.df??null,significant,method:'none',items:items.map(item=>({...item,letters:[]})),critical:[],pairs:[]};
+    if(method==='none'||!significant||!error||!(error.ms>0)){comparisons.push(base);continue;}
+    try{comparisons.push({...base,...compareMeans(items,method,alpha,error.ms,error.df),effect,error:error.label,mse:error.ms,df:error.df,significant});}
+    catch(e){comparisons.push({...base,note:e.message});}
+  }
+  return {method,alpha,comparisons};
 }
