@@ -24,6 +24,7 @@ const analysisFlow = fs.readFileSync('src/analysis-flow.js', 'utf8');
 const statWorkflow = fs.readFileSync('src/stat-workflow.js', 'utf8');
 const designExtensions = fs.readFileSync('src/design-extensions-workflow.js', 'utf8');
 const advancedDesignWorkflow = fs.readFileSync('src/advanced-design-workflow.js', 'utf8');
+const basicStatsWorkflow = fs.readFileSync('src/basic-stats-workflow.js', 'utf8');
 const associationWorkflow = fs.readFileSync('src/association-workflow.js', 'utf8');
 const advancedWorkflow = fs.readFileSync('src/advanced-workflow.js', 'utf8');
 const nonparametricWorkflow = fs.readFileSync('src/nonparametric-workflow.js', 'utf8');
@@ -98,7 +99,7 @@ for(const marker of ['result-view-full','result-all-parameters','analysis-export
 
 for(const marker of ['science-parallel-grid','science-parallel-left','science-parallel-right'])if(!scientific.includes(marker))fail('scientific analysis parallel layout missing '+marker);
 if(!dataTools.includes("mode==='parallel-analysis'")||!dataTools.includes('analysis-tool-parallel-grid'))fail('generic parallel analysis layout support missing');
-for(const [name,source] of [['design extensions',designExtensions],['advanced designs',advancedDesignWorkflow],['association',associationWorkflow],['advanced',advancedWorkflow],['nonparametric',nonparametricWorkflow],['power',powerWorkflow],['nextgen',nextgenWorkflow],['mixed',mixedWorkflow],['stability',stabilityWorkflow]])if(!source.includes("'parallel-analysis'")&&!source.includes('"parallel-analysis"'))fail(name+' analysis must use parallel layout');
+for(const [name,source] of [['design extensions',designExtensions],['advanced designs',advancedDesignWorkflow],['basic statistics',basicStatsWorkflow],['association',associationWorkflow],['advanced',advancedWorkflow],['nonparametric',nonparametricWorkflow],['power',powerWorkflow],['nextgen',nextgenWorkflow],['mixed',mixedWorkflow],['stability',stabilityWorkflow]])if(!source.includes("'parallel-analysis'")&&!source.includes('"parallel-analysis"'))fail(name+' analysis must use parallel layout');
 for(const marker of ['/* STAT PARALLEL ANALYSIS WORKSPACES FINAL 2026-09-28 */','.science-parallel-grid','.analysis-tool-parallel-grid','@media(max-width:820px)'])if(!statStyle.includes(marker))fail('parallel analysis styling missing '+marker);
 for(const marker of ['.analysis-export-footer','.result-all-parameters','#dataToolBody.analysis-tool-results-only','body.analysis-results-open #analysisDockData'])if(!statStyle.includes(marker))fail('result-focused styling missing '+marker);
 
