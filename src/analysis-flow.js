@@ -42,6 +42,7 @@ const analysisGroups=[
     ['association','correlation','Korelasi','r'],
     ['association','path','Sidik lintas','β'],
     ['nextgen','regression','Regresi','R²'],
+    ['basicStats','stepwise','Regresi Berganda','Rb'],
     ['advanced','descriptive','Statistik Deskriptif','Σ']
   ]},
   {title:'Multivariat',items:[
