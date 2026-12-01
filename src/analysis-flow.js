@@ -9,6 +9,7 @@ async function scientificModule(){
 async function openScientificLazy(design){const mod=await scientificModule();mod.openScientific(design);}
 const lazyOpeners={
   designExt:async value=>(await import('./design-extensions-workflow.js?v=20260928-parallel1')).openDesignExtension(value),
+  multivariate:async value=>(await import('./multivariate-workflow.js?v=20261201-mv1')).openMultivariate(value),
   basicStats:async value=>(await import('./basic-stats-workflow.js?v=20261130-basic1')).openBasicStats(value),
   advancedDesign:async value=>(await import('./advanced-design-workflow.js?v=20261130-advdesign1')).openAdvancedDesign(value),
   augmented:async ()=>(await import('./augmented-design-workflow.js?v=20260928-resultfocus2')).openAugmentedDesign(),
@@ -46,7 +47,8 @@ const analysisGroups=[
     ['advanced','descriptive','Statistik Deskriptif','Σ']
   ]},
   {title:'Multivariat',items:[
-    ['nextgen','pca','PCA + Biplot','PCA']
+    ['nextgen','pca','PCA + Biplot','PCA'],
+    ['multivariate','heatcluster','Heatmap & Cluster','HC']
   ]},
   {title:'Genetik & Multilokasi',items:[
     ['nextgen','combined','ANOVA Gabungan','G×E'],
@@ -178,6 +180,7 @@ export function installAnalysisFlow(){
       else if(type==='designExt')await lazyOpeners.designExt(value);
       else if(type==='advancedDesign')await lazyOpeners.advancedDesign(value);
       else if(type==='basicStats')await lazyOpeners.basicStats(value);
+      else if(type==='multivariate')await lazyOpeners.multivariate(value);
       else if(type==='nonparametric')await lazyOpeners.nonparametric();
       else if(type==='power')await lazyOpeners.power();
       else if(type==='stabilityIndices')await lazyOpeners.stabilityIndices();
