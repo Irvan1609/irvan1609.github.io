@@ -9,6 +9,9 @@ async function scientificModule(){
 async function openScientificLazy(design){const mod=await scientificModule();mod.openScientific(design);}
 const lazyOpeners={
   designExt:async value=>(await import('./design-extensions-workflow.js?v=20260928-parallel1')).openDesignExtension(value),
+  multivariate:async value=>(await import('./multivariate-workflow.js?v=20261201-mv1')).openMultivariate(value),
+  basicStats:async value=>(await import('./basic-stats-workflow.js?v=20261130-basic1')).openBasicStats(value),
+  advancedDesign:async value=>(await import('./advanced-design-workflow.js?v=20261130-advdesign1')).openAdvancedDesign(value),
   augmented:async ()=>(await import('./augmented-design-workflow.js?v=20260928-resultfocus2')).openAugmentedDesign(),
   nonparametric:async ()=>(await import('./nonparametric-workflow.js?v=20260928-parallel1')).openNonparametric(),
   power:async ()=>(await import('./power-workflow.js?v=20260928-parallel1')).openPowerAnalysis(),
@@ -26,19 +29,26 @@ const analysisGroups=[
     ['design','fral','Faktorial RAL','2F'],
     ['design','frak','Faktorial RAK','2F'],
     ['design','split','Split Plot','RPT'],
+    ['advancedDesign','strip','Strip-Plot','SP'],
+    ['advancedDesign','splitsplit','Split-Split-Plot','SSP'],
+    ['advancedDesign','three','Faktorial 3 Faktor','3F'],
+    ['advancedDesign','latin','Bujur Sangkar Latin','BSL'],
     ['augmented','augmented','Augmented Design','AD'],
     ['designExt','nested','Rancangan Tersarang','N'],
     ['designExt','repeated','Repeated Measures','RM'],
-    ['nonparametric','nonparametric','Nonparametrik','NP']
+    ['nonparametric','nonparametric','Nonparametrik','NP'],
+    ['basicStats','ttest','Uji t (2 Perlakuan)','t']
   ]},
   {title:'Hubungan & Regresi',items:[
     ['association','correlation','Korelasi','r'],
     ['association','path','Sidik lintas','β'],
     ['nextgen','regression','Regresi','R²'],
+    ['basicStats','stepwise','Regresi Berganda','Rb'],
     ['advanced','descriptive','Statistik Deskriptif','Σ']
   ]},
   {title:'Multivariat',items:[
-    ['nextgen','pca','PCA + Biplot','PCA']
+    ['nextgen','pca','PCA + Biplot','PCA'],
+    ['multivariate','heatcluster','Heatmap & Cluster','HC']
   ]},
   {title:'Genetik & Multilokasi',items:[
     ['nextgen','combined','ANOVA Gabungan','G×E'],
@@ -168,6 +178,9 @@ export function installAnalysisFlow(){
       if(type==='design')await openScientificLazy(value);
       else if(type==='augmented')await lazyOpeners.augmented();
       else if(type==='designExt')await lazyOpeners.designExt(value);
+      else if(type==='advancedDesign')await lazyOpeners.advancedDesign(value);
+      else if(type==='basicStats')await lazyOpeners.basicStats(value);
+      else if(type==='multivariate')await lazyOpeners.multivariate(value);
       else if(type==='nonparametric')await lazyOpeners.nonparametric();
       else if(type==='power')await lazyOpeners.power();
       else if(type==='stabilityIndices')await lazyOpeners.stabilityIndices();
