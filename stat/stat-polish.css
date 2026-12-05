@@ -1,0 +1,90 @@
+/*
+ * Agrotik Stat visual polish (screen only; print and export styles are untouched).
+ * 1. Identity: aligns the statistics sub-web with the Agrotik home (green #0d6648, warm neutrals, Inter).
+ * 2. Results: readable, compact analysis tables instead of full-width 11px tables with wide gaps.
+ * 3. Workspace: fills the viewport and gives the empty dataset a short onboarding.
+ * Loaded after style.css and mobile-commercial.css, so it only overrides what needs to change.
+ */
+@media screen {
+  :root{
+    --ux-primary:#0d6648;--ux-primary-dark:#0a5139;--ux-soft:#e5f1ea;--ux-surface-soft:#f6faf8;
+    --ux-ink:#14231d;--ux-muted:#5b6d65;--ux-line:#d9e5de;--ux-shadow:0 10px 30px rgba(13,102,72,.08);
+    --stat-green:#0d6648;--stat-green-dark:#0a5139;--stat-green-soft:#e5f1ea;--stat-line:#d9e5de;--stat-ink:#14231d;--stat-muted:#5b6d65;
+  }
+  html,body{background:#f5f8f6!important;color:#14231d}
+  body{font-family:Inter,"Segoe UI",Arial,sans-serif}
+
+  /* ---- Forms: single checkboxes inside .form-grid (heatmap rows/columns, paired t test) ----------- */
+  input[type="checkbox"],input[type="radio"]{accent-color:#0d6648}
+  .form-grid label.ral-check{display:flex!important;align-items:center;gap:10px;align-self:end;min-height:40px}
+  .form-grid label.ral-check input[type="checkbox"],
+  #dataToolBody .form-grid label.ral-check input[type="checkbox"]{flex:none;width:18px!important;min-width:18px!important;max-width:18px!important;height:18px!important;margin:0!important;padding:0!important}
+  .form-grid label.ral-check span{white-space:normal;line-height:1.3}
+
+  /* ---- Chrome: header, ribbon, toolbar, sidebar -------------------------------------------------- */
+  .subweb-header{border-bottom:1px solid #d9e5de!important}
+  .app-header{border-color:#d9e5de!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(20,35,29,.04)}
+  .toolbar{border-color:#d9e5de!important;background:#eef4f0!important}
+  .nav-tab,.app-header .nav button{border-color:#d9e5de}
+  .nav-tab:hover,.app-header .nav button:hover{background:#eef6f1}
+  .nav-tab[aria-expanded="true"],.nav-tab.active,.app-header .nav button[aria-expanded="true"]{background:#e5f1ea!important;border-color:#9fcab7!important;color:#0a5139!important}
+  button.primary,.primary{background:#0d6648!important;border-color:#0d6648!important;color:#fff!important}
+  button.primary:hover,.primary:hover{background:#0a5139!important;border-color:#0a5139!important}
+  :where(button,input,select,textarea,summary,a):focus-visible{outline:2px solid #0d6648;outline-offset:2px}
+  .project-panel,.workspace{border-color:#d9e5de!important}
+  .workspace{border-radius:12px!important;overflow:hidden}
+  .tree-item.active{background:#e5f1ea!important;border-color:#9fcab7!important;color:#0a5139!important}
+  .status{background:#f6faf8!important;border-top-color:#e3ece7!important;color:#5b6d65}
+  .sheet-header{border-bottom:1px solid #e3ece7!important}
+
+  /* ---- Data grid: column-type header colors (numeric blue, category green, date purple, text tan) are
+          meaningful and stay as they are; only the corner cell and cell borders follow the new palette ------- */
+  .data-grid th.row-number,.data-grid th.grid-corner{background:#eef4f0!important}
+  .data-grid td,.data-grid th{border-color:#e3ece7}
+
+  /* ---- Analysis results: compact, readable tables -------------------------------------------------
+     The thesis, publication and presentation table modes are deliberate layouts and are excluded below. */
+  .table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 14px}
+  /* Wide screens only: on phones the app already turns tables into compact cards. */
+  @media (min-width:721px){
+    .table-scroll>.result-table:not(:is(.thesis-table-mode,.publication-table-mode,.presentation-results-mode) *){width:auto!important;min-width:min(100%,520px)!important;table-layout:auto!important;margin:0!important;border-collapse:collapse;font-variant-numeric:tabular-nums;border-top:2px solid #14231d;border-bottom:2px solid #14231d}
+    .table-scroll>.result-table:not(:is(.thesis-table-mode,.publication-table-mode,.presentation-results-mode) *) :is(th,td){padding:7px 14px!important;font-size:13px!important;line-height:1.35}
+    .table-scroll>.result-table:not(:is(.thesis-table-mode,.publication-table-mode,.presentation-results-mode) *) th{white-space:nowrap}
+    .table-scroll>.result-table:not(:is(.thesis-table-mode,.publication-table-mode,.presentation-results-mode) *) thead th{background:#f1f6f3!important;color:#14231d;font-weight:700;border-bottom:1px solid #14231d!important}
+    .table-scroll>.result-table:not(:is(.thesis-table-mode,.publication-table-mode,.presentation-results-mode) *) tbody tr:nth-child(even){background:#fafcfb}
+    .table-scroll>.result-table:not(:is(.thesis-table-mode,.publication-table-mode,.presentation-results-mode) *) tbody tr:hover{background:#eef6f1}
+    .table-scroll>.result-table:not(:is(.thesis-table-mode,.publication-table-mode,.presentation-results-mode) *) td:first-child{font-weight:600}
+    .table-scroll>.result-table.anova-table:not(:is(.thesis-table-mode,.publication-table-mode,.presentation-results-mode) *) thead th{text-align:center!important}
+  }
+  /* The hover-only "copy table" button no longer takes a whole row above each table. */
+  .table-scroll>.result-os-copy-table{float:right;position:static!important;margin:0 0 0 8px!important}
+  .table-caption{margin:18px 0 6px;padding-left:10px;border-left:3px solid #0d6648;color:#0a5139;font-size:13.5px;font-weight:700}
+  .analysis-lead{font-size:14px;color:#14231d}
+  .analysis-note{font-size:12.5px;color:#5b6d65;line-height:1.5}
+
+  /* ---- Workspace fills the window on desktop ----------------------------------------------------- */
+  @media (min-width:900px){
+    .workspace{min-height:calc(100dvh - 190px);display:flex;flex-direction:column}
+    .workspace>.sheet-header,.workspace>.status{flex:none}
+    .workspace>.grid-container{flex:1 1 auto}
+    .workspace>.status{margin-top:auto}
+  }
+
+  /* ---- Empty dataset onboarding ------------------------------------------------------------------ */
+  .empty-state{display:flex;flex-direction:column;align-items:center;min-height:0;padding:44px 20px 36px}
+  .empty-state-icon{background:#e5f1ea!important;color:#0d6648!important}
+  .empty-state h3{color:#14231d!important;font-size:22px!important;letter-spacing:-.02em}
+  .empty-state p{max-width:560px;margin:0 auto;color:#5b6d65!important;font-size:14px;line-height:1.55}
+  .empty-state-actions button{border-color:#c9ddd3}
+  .empty-state-actions button:not(.primary):hover{background:#eef6f1}
+  .empty-state-example{margin-top:12px;border:0;background:none;color:#0d6648;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px}
+  .empty-state-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,720px);margin:26px 0 0;padding:0;text-align:left}
+  .empty-state-steps li{display:grid;gap:3px;padding:12px 14px;border:1px solid #d9e5de;border-radius:12px;background:#fff}
+  .empty-state-steps li::before{content:attr(data-step);display:inline-grid;place-items:center;width:24px;height:24px;margin-bottom:4px;border-radius:8px;background:#0d6648;color:#fff;font-size:12px;font-weight:800}
+  .empty-state-steps b{font-size:13.5px;color:#14231d}
+  .empty-state-steps span{font-size:12.5px;line-height:1.45;color:#5b6d65}
+  @media (max-width:720px){
+    .empty-state{padding:28px 14px 24px}
+    .empty-state-steps{grid-template-columns:1fr}
+  }
+}

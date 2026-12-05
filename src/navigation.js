@@ -29,7 +29,9 @@ export function installNavigation(){
     if(mobile){
       // The mobile dock is a separate fixed layer. Do not depend on the large
       // number of legacy .app-header/.nav CSS overrides in style.css.
-      appHeader.style.setProperty('display','none',important);
+      // display:contents (not none): the command panels (File, Analisis, Data, Bantuan, ...) are children of
+      // .app-header, so a display:none header would leave every dock menu open but invisible.
+      appHeader.style.setProperty('display','contents',important);
       nav.style.setProperty('display','none',important);
       const dock=document.getElementById('mobileBottomDock');
       if(dock)dock.style.setProperty('display','grid',important);
@@ -58,7 +60,7 @@ export function installNavigation(){
       ['data','Data','Data',()=>document.getElementById('dataMenuButton')?.click()],
       ['help','Bantuan','Bantuan',()=>document.getElementById('helpMenuButton')?.click()],
       ['search','Cari','Cari',()=>searchButton?.click()],
-      ['settings','Pengaturan','Pengaturan',()=>settingsToggle?.click()]
+      ['settings','Atur','Pengaturan',()=>settingsToggle?.click()]
     ];
     for(const [key,label,title,action] of items){
       const button=document.createElement('button');
@@ -67,7 +69,7 @@ export function installNavigation(){
       button.addEventListener('click',event=>{event.stopPropagation();action();});
       dock.append(button);
     }
-    Object.assign(dock.style,{position:'fixed',left:'3px',right:'3px',bottom:'max(2px, env(safe-area-inset-bottom))',height:'40px',minHeight:'40px',zIndex:'3000',gridTemplateColumns:'repeat(8,minmax(0,1fr))',gap:'1px',padding:'1px',boxSizing:'border-box',margin:'0',borderRadius:'8px',background:'var(--surface,#fff)',border:'1px solid var(--border,#cfd8df)',boxShadow:'0 2px 10px rgba(0,0,0,.16)'});
+    Object.assign(dock.style,{position:'fixed',left:'3px',right:'3px',bottom:'max(2px, env(safe-area-inset-bottom))',height:'40px',minHeight:'40px',zIndex:'3000',gridTemplateColumns:'.55fr 1fr 1.3fr 1.25fr 1fr 1.25fr .95fr 1fr',gap:'1px',padding:'1px',boxSizing:'border-box',margin:'0',borderRadius:'8px',background:'var(--surface,#fff)',border:'1px solid var(--border,#cfd8df)',boxShadow:'0 2px 10px rgba(0,0,0,.16)'});
     dock.style.setProperty('display','none','important');
     for(const button of dock.children){
       Object.assign(button.style,{minWidth:'0',minHeight:'36px',height:'36px',padding:'0 2px',margin:'0',borderRadius:'5px',fontSize:'11px',lineHeight:'1',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',boxSizing:'border-box'});

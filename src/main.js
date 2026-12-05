@@ -1067,7 +1067,7 @@ function bindGridHeader(wrap){
 function renderGrid(){
   const wrap=$('#gridWrap');if(!wrap)return;
   if(!state.headers.length){
-    delete wrap.dataset.virtualized;wrap.innerHTML='<div class="empty-state"><div class="empty-state-icon" aria-hidden="true">▦</div><h3>'+esc(displayDatasetName(state.active))+'</h3><div class="empty-state-actions"><button type="button" class="primary" data-empty-paste>Tempel Excel</button><button type="button" data-empty-import>Impor</button><button type="button" data-empty-new>Data baru</button></div></div>';
+    delete wrap.dataset.virtualized;wrap.innerHTML='<div class="empty-state"><div class="empty-state-icon" aria-hidden="true">▦</div><h3>Mulai dengan data percobaan Anda</h3><p>Dataset aktif: <b>'+esc(displayDatasetName(state.active))+'</b>. Masukkan data, lalu pilih analisis dari menu.</p><div class="empty-state-actions"><button type="button" class="primary" data-empty-paste>Tempel Excel</button><button type="button" data-empty-import>Impor</button><button type="button" data-empty-new>Data baru</button></div><button type="button" class="empty-state-example" data-empty-example>Coba dengan contoh dataset</button><ol class="empty-state-steps"><li data-step="1"><b>Masukkan data</b><span>Tempel dari Excel, impor CSV atau XLSX, atau ketik langsung.</span></li><li data-step="2"><b>Pilih analisis</b><span>RAL, RAK, faktorial, split-plot, uji t, regresi, dan lainnya di menu Analisis.</span></li><li data-step="3"><b>Baca dan ekspor</b><span>Tabel sidik ragam, uji lanjut, dan grafik siap dikutip.</span></li></ol></div>';
   }else{
     const types=state.headers.map((header,index)=>detectColumnType(state.rows.map(row=>row[index]))),widths=state.headers.map((_,index)=>savedColumnWidth(index)),quality=gridQualityModel();
     const heads=state.headers.map((h,j)=>{
@@ -1084,6 +1084,16 @@ function renderGrid(){
   wrap.querySelector('[data-empty-paste]')?.addEventListener('click',openModal);
   wrap.querySelector('[data-empty-import]')?.addEventListener('click',()=>$('#quickImportFile')?.click());
   wrap.querySelector('[data-empty-new]')?.addEventListener('click',()=>$('#newTxt')?.click());
+  wrap.querySelector('[data-empty-example]')?.addEventListener('click',()=>{
+    const examples=$('#exampleDatasets');
+    if(!examples){openModal();return;}
+    // Example datasets live in the dataset panel, which is collapsed on phones: open the panel first.
+    const panel=$('#projectPanel');
+    if(panel&&getComputedStyle(panel).display==='none')$('#projectToggle')?.click();
+    examples.open=true;
+    const first=[...examples.querySelectorAll('button')].find(button=>/^RAL\b/.test(button.textContent.trim()))||examples.querySelector('button');
+    if(first)first.click();else examples.scrollIntoView({block:'center'});
+  });
   wrap.querySelectorAll('[data-add-row]').forEach(button=>button.onclick=addRow);
   wrap.querySelectorAll('[data-add-col]').forEach(button=>button.onclick=addColumn);
   if($('#activeFile'))$('#activeFile').textContent=displayDatasetName(state.active);

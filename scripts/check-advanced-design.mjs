@@ -106,11 +106,20 @@ for(const [key,blocked] of [['three_crd',false],['three_rcbd',true]]){
   if(first){const n=first.items[0].n,t=first.critical[0].value,lsd=t*Math.sqrt(first.mse*2/n);
     for(const pair of first.pairs)near(pair.threshold,lsd,1e-9);}
 }
+// Degenerate error: an exactly additive data set has (almost) zero error mean squares, so F must not be reported as 1e13
+{
+  const rows=[];for(let r=0;r<3;r++)for(let a=0;a<2;a++)for(let b=0;b<3;b++)rows.push([`U${r+1}`,`A${a+1}`,`B${b+1}`,0.1*a+0.3*b]);
+  const result=stripPlotAnova(rows),flagged=result.terms.filter(t=>t.degenerate);
+  assert.ok(flagged.length>=1,'degenerate terms flagged');
+  for(const term of flagged){assert.equal(term.f,null);assert.equal(term.p,null);}
+  assert.ok(result.terms.every(t=>t.f===null||t.f<1e10),'no absurd F values');
+  const normal=stripPlotAnova(reference.strip.rows);assert.ok(normal.terms.every(t=>!t.degenerate),'random data is never degenerate');
+}
 // UI contract: workflow markers and menu registration
 {
   const workflow=fs.readFileSync(new URL('../src/advanced-design-workflow.js',import.meta.url),'utf8');
   const flow=fs.readFileSync(new URL('../src/analysis-flow.js',import.meta.url),'utf8');
-  for(const marker of ["'parallel-analysis'",'parameterField(data,P)','data-${prefix}-param','resultActions','advancedDesignPosthoc','data-export-scope','Semua kolom numerik dicentang otomatis'])assert.ok(workflow.includes(marker),`workflow missing ${marker}`);
+  for(const marker of ["'parallel-analysis'",'parameterField(data,P)','data-${prefix}-param','resultActions','advancedDesignPosthoc','data-export-scope','Semua kolom numerik dicentang otomatis','degenerateNote'])assert.ok(workflow.includes(marker),`workflow missing ${marker}`);
   for(const key of ['strip','splitsplit','three','latin'])assert.ok(flow.includes(`['advancedDesign','${key}'`),`menu missing ${key}`);
   assert.ok(flow.includes("type==='advancedDesign'")&&flow.includes('openAdvancedDesign'),'analysis-flow dispatcher missing advancedDesign');
 }

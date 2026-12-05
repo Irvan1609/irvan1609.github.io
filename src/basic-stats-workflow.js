@@ -8,6 +8,7 @@ const $=s=>document.querySelector(s);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(x,d=3)=>Number.isFinite(x)?formatNumber(x,d):(x===Infinity?'+∞':x===-Infinity?'−∞':'—');
 const fmtP=p=>!Number.isFinite(p)?'—':p<0.0001?`< ${formatNumber(0.0001,4)}`:formatNumber(p,4);
+const pText=p=>Number.isFinite(p)&&p<0.0001?`p ${fmtP(p)}`:`p = ${fmtP(p)}`;
 
 function activeRows(data){return data.rows.filter(r=>r.some(v=>String(v??'').trim()!==''));}
 function blank(v){return String(v??'').trim()==='';}
@@ -41,7 +42,7 @@ function boxplotSvg(groups,yName){
     const outliers=b0.outliers.map(v=>`<circle cx="${cx}" cy="${sy(v)}" r="3.5" fill="none" stroke="#172536"/>`).join('');
     return `<g><line x1="${cx}" x2="${cx}" y1="${sy(b0.whiskerHigh)}" y2="${sy(b0.q3)}" stroke="#172536"/><line x1="${cx}" x2="${cx}" y1="${sy(b0.q1)}" y2="${sy(b0.whiskerLow)}" stroke="#172536"/><line x1="${cx-boxW/4}" x2="${cx+boxW/4}" y1="${sy(b0.whiskerHigh)}" y2="${sy(b0.whiskerHigh)}" stroke="#172536"/><line x1="${cx-boxW/4}" x2="${cx+boxW/4}" y1="${sy(b0.whiskerLow)}" y2="${sy(b0.whiskerLow)}" stroke="#172536"/><rect x="${x0}" y="${sy(b0.q3)}" width="${boxW}" height="${Math.max(1,sy(b0.q1)-sy(b0.q3))}" fill="${fills[i%2]}" stroke="#172536"/><line x1="${x0}" x2="${x0+boxW}" y1="${sy(b0.median)}" y2="${sy(b0.median)}" stroke="#172536" stroke-width="2.5"/><path d="M${cx},${sy(b0.mean)-5}L${cx+5},${sy(b0.mean)}L${cx},${sy(b0.mean)+5}L${cx-5},${sy(b0.mean)}Z" fill="#b23b3b"/>${outliers}<text x="${cx}" y="${h-b+22}" text-anchor="middle" font-size="13">${esc(s.name)}</text></g>`;
   }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Boxplot ${esc(yName)} untuk ${esc(groups.map(g=>g.name).join(' dan '))}"><rect width="100%" height="100%" fill="white"/><g font-family="Arial" fill="#172536">${ticks}<path d="M${l},${t}V${h-b}H${w-r}" stroke="#555" fill="none"/>${body}<text transform="translate(16 ${h/2}) rotate(-90)" text-anchor="middle" font-size="13">${esc(yName)}</text></g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="max-width:${w}px;height:auto" role="img" aria-label="Boxplot ${esc(yName)} untuk ${esc(groups.map(g=>g.name).join(' dan '))}"><rect width="100%" height="100%" fill="white"/><g font-family="Arial" fill="#172536">${ticks}<path d="M${l},${t}V${h-b}H${w-r}" stroke="#555" fill="none"/>${body}<text transform="translate(16 ${h/2}) rotate(-90)" text-anchor="middle" font-size="13">${esc(yName)}</text></g></svg>`;
 }
 
 function describeTable(groups,names){
@@ -54,9 +55,9 @@ function varianceTable(v,alpha){
 const ALT_TEXT={'two.sided':'tidak sama','greater':'lebih besar','less':'lebih kecil'};
 function decision(r,names,alpha){
   const sig=r.p<alpha,pct=fmt(alpha,2);
-  if(r.alternative==='two.sided')return sig?`Pada α = ${pct}, rataan ${esc(names[0])} dan ${esc(names[1])} berbeda nyata (p = ${fmtP(r.p)}).`:`Pada α = ${pct}, rataan ${esc(names[0])} dan ${esc(names[1])} tidak berbeda nyata (p = ${fmtP(r.p)}).`;
+  if(r.alternative==='two.sided')return sig?`Pada α = ${pct}, rataan ${esc(names[0])} dan ${esc(names[1])} berbeda nyata (${pText(r.p)}).`:`Pada α = ${pct}, rataan ${esc(names[0])} dan ${esc(names[1])} tidak berbeda nyata (${pText(r.p)}).`;
   const word=ALT_TEXT[r.alternative];
-  return sig?`Pada α = ${pct}, rataan ${esc(names[0])} nyata ${word} daripada ${esc(names[1])} (p = ${fmtP(r.p)}).`:`Pada α = ${pct}, tidak cukup bukti bahwa rataan ${esc(names[0])} ${word} daripada ${esc(names[1])} (p = ${fmtP(r.p)}).`;
+  return sig?`Pada α = ${pct}, rataan ${esc(names[0])} nyata ${word} daripada ${esc(names[1])} (${pText(r.p)}).`:`Pada α = ${pct}, tidak cukup bukti bahwa rataan ${esc(names[0])} ${word} daripada ${esc(names[1])} (${pText(r.p)}).`;
 }
 function renderTTest(r,names,alpha,title,dataName,groupsRaw,notes){
   const ciText=`${fmt(r.ciLow)} – ${fmt(r.ciHigh)}`,altLabel={'two.sided':'H1: selisih ≠ 0','greater':`H1: ${names[0]} > ${names[1]}`,'less':`H1: ${names[0]} < ${names[1]}`}[r.alternative];
@@ -162,7 +163,7 @@ function scatterSvg(x,y,fit,xName,yName){
   const ticksY=Array.from({length:6},(_,i)=>ymin+(ymax-ymin)*i/5).map(v=>`<line x1="${l}" x2="${w-r}" y1="${sy(v)}" y2="${sy(v)}" stroke="#e3e8ee"/><text x="${l-8}" y="${sy(v)+4}" text-anchor="end" font-size="11">${esc(fmt(v,2))}</text>`).join('');
   const ticksX=Array.from({length:6},(_,i)=>xmin+(xmax-xmin)*i/5).map(v=>`<text x="${sx(v)}" y="${h-b+16}" text-anchor="middle" font-size="11">${esc(fmt(v,2))}</text>`).join('');
   const points=x.map((v,i)=>`<circle cx="${sx(v)}" cy="${sy(y[i])}" r="3.8" fill="none" stroke="#235b9f" stroke-width="1.5"/>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Diagram pencar ${esc(yName)} terhadap ${esc(xName)} dengan garis regresi"><rect width="100%" height="100%" fill="white"/><g font-family="Arial" fill="#172536">${ticksY}${ticksX}<path d="M${l},${t}V${h-b}H${w-r}" stroke="#555" fill="none"/>${points}<line x1="${sx(xmin)}" y1="${sy(line(xmin))}" x2="${sx(xmax)}" y2="${sy(line(xmax))}" stroke="#b23b3b" stroke-width="2.5"/><text x="${(l+w-r)/2}" y="${h-10}" text-anchor="middle" font-size="13">${esc(xName)}</text><text transform="translate(16 ${h/2}) rotate(-90)" text-anchor="middle" font-size="13">${esc(yName)}</text></g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="max-width:${w}px;height:auto" role="img" aria-label="Diagram pencar ${esc(yName)} terhadap ${esc(xName)} dengan garis regresi"><rect width="100%" height="100%" fill="white"/><g font-family="Arial" fill="#172536">${ticksY}${ticksX}<path d="M${l},${t}V${h-b}H${w-r}" stroke="#555" fill="none"/>${points}<line x1="${sx(xmin)}" y1="${sy(line(xmin))}" x2="${sx(xmax)}" y2="${sy(line(xmax))}" stroke="#b23b3b" stroke-width="2.5"/><text x="${(l+w-r)/2}" y="${h-10}" text-anchor="middle" font-size="13">${esc(xName)}</text><text transform="translate(16 ${h/2}) rotate(-90)" text-anchor="middle" font-size="13">${esc(yName)}</text></g></svg>`;
 }
 function stepTable(result){
   return `<h4>Langkah seleksi stepwise (dua arah)</h4><div class="table-scroll"><table class="result-table"><thead><tr><th>Langkah</th><th>db</th><th>JK perubahan</th><th>db sisa</th><th>JK sisa</th><th>AIC</th></tr></thead><tbody>${result.steps.map(s=>`<tr><td>${esc(s.label)}</td><td>${s.df===null?'—':fmt(s.df,0)}</td><td>${fmt(s.deviance,3)}</td><td>${fmt(s.residDf,0)}</td><td>${fmt(s.residDev,3)}</td><td>${fmt(s.aic,3)}</td></tr>`).join('')}</tbody></table></div>`;

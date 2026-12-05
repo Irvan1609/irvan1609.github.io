@@ -45,8 +45,11 @@ function assertCompleteCrossing(rows,factorCount,names){
 
 function makeTerm(name,ss,df,denominator=null){
   const ms=df>0?ss/df:null;
-  const f=denominator&&denominator.ms>0&&ms!==null?ms/denominator.ms:null;
-  return {label:name,ss,df,ms,f,
+  const ratio=denominator&&denominator.ms>0&&ms!==null?ms/denominator.ms:null;
+  // An effect tested against an (almost) zero error mean square has no meaningful F: flag it instead of printing 1e13.
+  const degenerate=Boolean(denominator)&&ms!==null&&ms>0&&(!(denominator.ms>0)||ratio>1e10);
+  const f=degenerate?null:ratio;
+  return {label:name,ss,df,ms,f,degenerate,
     p:f===null?null:fTail(f,df,denominator.df),
     f05:f===null?null:jStat.centralF.inv(.95,df,denominator.df),
     f01:f===null?null:jStat.centralF.inv(.99,df,denominator.df),
